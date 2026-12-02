@@ -37,14 +37,14 @@
      Git). `Db.java` passa a ler esse arquivo com `Properties`/`ClassLoader`.
 
 4. **POO incompleta** (pesa na nota do módulo funcional — 4,5 pontos)
-   Falta herança própria, polimorfismo, classe abstrata e interface (hoje só a
-   herança obrigatória do JavaFX em `MuseuApplication extends Application`).
-   - Sugestão (já estava no README do projeto):
-     - Interface `Dao<T>` com `inserir/atualizar/excluir/listar`, implementada por
-       `CategoriaDAO`, `NoticiaDAO`, `UsuarioDAO`.
-     - Classe abstrata `Entidade` com o campo `id` comum, estendida por `Usuario`,
-       `Categoria`, `Noticia`.
-   - Também corrigir o encapsulamento de `Sessao.usuarioLogado`, que hoje é
+   - ✅ **Feito (02/12):** classe abstrata `Entidade` (ideia original do Gabriel,
+     trazida de um commit direto na `main` que tinha ficado incompleto e com um
+     `@Override` faltando) com o campo `id` comum, estendida por `Usuario`,
+     `Categoria` e `Noticia` — cada uma com seu próprio `getDescricao()`
+     (herança + classe abstrata + polimorfismo resolvidos).
+   - ⬜ Falta ainda: interface `Dao<T>` com `inserir/atualizar/excluir/listar`,
+     implementada por `CategoriaDAO`, `NoticiaDAO`, `UsuarioDAO`.
+   - ⬜ Falta ainda: corrigir o encapsulamento de `Sessao.usuarioLogado`, que hoje é
      `public static` (deveria ser `private` com métodos `get`/`set`/`logout`).
 
 5. **Carga inicial de dados incompleta**
@@ -116,3 +116,11 @@
 - Estrutura do banco de dados (`usuario`, `categoria`, `noticia`) correta e completa.
 - `HelloApplication` renomeado para `MuseuApplication` (com `Launcher.java` e
   `pom.xml` ajustados).
+- Classe abstrata `Entidade` finalizada (herança + polimorfismo com `getDescricao()`
+  em `Usuario`, `Categoria` e `Noticia`).
+- **Compatibilidade de JDK corrigida (02/12):** o `pom.xml` usava JavaFX `27.0.1`,
+  que só roda em **JDK 25**, enquanto o projeto compila mirando Java 21
+  (`<release>21</release>`). Quem tivesse JDK 21–24 instalado receberia erro ao
+  rodar (`class file has wrong version`). Trocado para JavaFX `21.0.4`, compatível
+  com qualquer JDK 21 ou mais novo — **todo mundo do grupo precisa ter pelo menos
+  o JDK 21 instalado** para rodar o projeto.

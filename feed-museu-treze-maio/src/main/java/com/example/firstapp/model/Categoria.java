@@ -1,22 +1,21 @@
 package com.example.firstapp.model;
 
-public class Categoria {
-    private Integer id;
+public class Categoria extends Entidade {
     private String nome;
 
     public Categoria() {}
 
     public Categoria(Integer id, String nome) {
-        this.id = id;
+        super(id);
         this.nome = nome;
     }
-
-    public Integer getId() { return id; }
-    public void setId(Integer id) { this.id = id; }
 
     public String getNome() { return nome; }
     public void setNome(String nome) { this.nome = nome; }
 
     @Override
     public String toString() { return nome; }
+
+    @Override
+    public String getDescricao() { return "categoria \"" + nome + "\""; }
 }
