@@ -1,13 +1,16 @@
 package com.example.firstapp.controller;
 
+import java.sql.SQLException;
+import java.sql.SQLIntegrityConstraintViolationException;
+
 import com.example.firstapp.dao.UsuarioDAO;
 import com.example.firstapp.model.Usuario;
 import com.example.firstapp.util.Sessao;
-import javafx.fxml.FXML;
-import javafx.scene.control.*;
 
-import java.sql.SQLException;
-import java.sql.SQLIntegrityConstraintViolationException;
+import javafx.fxml.FXML;
+import javafx.scene.control.Alert;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.TextField;
 
 // Qualquer usuário edita os próprios dados (perfil e ativo não mudam aqui)
 public class MeusDadosController {
@@ -21,8 +24,10 @@ public class MeusDadosController {
 
     @FXML
     public void initialize() {
-        txtNome.setText(Sessao.usuarioLogado.getNome());
-        txtEmail.setText(Sessao.usuarioLogado.getEmail());
+        Usuario usuario = Sessao.getUsuarioLogado();
+
+        txtNome.setText(usuario.getNome());
+        txtEmail.setText(usuario.getEmail());
     }
 
     @FXML
@@ -38,7 +43,7 @@ public class MeusDadosController {
             if (!senha.isEmpty() && senha.length() < 6) throw new IllegalArgumentException("Senha deve ter pelo menos 6 caracteres.");
             if (!senha.equals(confirmar)) throw new IllegalArgumentException("As senhas não conferem.");
 
-            Usuario u = Sessao.usuarioLogado;
+            Usuario u = Sessao.getUsuarioLogado();
             Usuario novo = new Usuario(u.getId(), nome, email, null, u.getPerfil(), u.isAtivo());
             dao.atualizar(novo);
             if (!senha.isEmpty()) dao.alterarSenha(u.getId(), senha);

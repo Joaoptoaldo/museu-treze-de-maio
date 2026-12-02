@@ -1,19 +1,29 @@
 package com.example.firstapp.controller;
 
+import java.io.File;
+import java.sql.SQLException;
+import java.time.LocalDate;
+
 import com.example.firstapp.dao.CategoriaDAO;
+import com.example.firstapp.dao.Dao;
 import com.example.firstapp.dao.NoticiaDAO;
 import com.example.firstapp.model.Categoria;
 import com.example.firstapp.model.Noticia;
 import com.example.firstapp.util.Sessao;
+
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.scene.control.*;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.DatePicker;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
 import javafx.stage.FileChooser;
-
-import java.io.File;
-import java.sql.SQLException;
-import java.time.LocalDate;
 
 public class NoticiaController {
 
@@ -36,7 +46,7 @@ public class NoticiaController {
     @FXML private TableColumn<Noticia, String> colData;
     @FXML private TableColumn<Noticia, String> colDestaque;
 
-    private final NoticiaDAO dao = new NoticiaDAO();
+    private final Dao<Noticia> dao = new NoticiaDAO();
     private final CategoriaDAO categoriaDAO = new CategoriaDAO();
     private final ObservableList<Noticia> dados = FXCollections.observableArrayList();
 
@@ -128,7 +138,7 @@ public class NoticiaController {
             n.setTexto(texto);
             n.setImagemCapa(imagem.isEmpty() ? null : imagem);
             n.setCategoriaId(categoria.getId());
-            n.setAutorId(Sessao.usuarioLogado.getId()); // autor = quem está logado
+            n.setAutorId(Sessao.getUsuarioLogado().getId()); // autor = quem está logado
             n.setDataPublicacao(dpData.getValue());
             n.setSituacao(situacao);
             n.setDestaque(chkDestaque.isSelected());

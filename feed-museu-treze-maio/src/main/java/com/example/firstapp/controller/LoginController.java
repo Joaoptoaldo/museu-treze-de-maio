@@ -1,14 +1,17 @@
 package com.example.firstapp.controller;
 
+import java.sql.SQLException;
+
 import com.example.firstapp.dao.UsuarioDAO;
 import com.example.firstapp.model.Usuario;
 import com.example.firstapp.util.Janela;
 import com.example.firstapp.util.Sessao;
-import javafx.fxml.FXML;
-import javafx.scene.control.*;
-import javafx.stage.Stage;
 
-import java.sql.SQLException;
+import javafx.fxml.FXML;
+import javafx.scene.control.Alert;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.TextField;
+import javafx.stage.Stage;
 
 public class LoginController {
 
@@ -38,7 +41,7 @@ public class LoginController {
                 return;
             }
 
-            Sessao.usuarioLogado = u;
+            Sessao.setUsuarioLogado(u);
             Janela.abrir("MenuView.fxml", "Museu Treze de Maio - Notícias");
             ((Stage) txtEmail.getScene().getWindow()).close();
         } catch (SQLException e) {
