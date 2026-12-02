@@ -2,8 +2,7 @@ package com.example.firstapp.model;
 
 import java.time.LocalDate;
 
-public class Noticia {
-    private Integer id;
+public class Noticia extends Entidade {
     private String titulo;
     private String resumo;
     private String texto;
@@ -17,9 +16,6 @@ public class Noticia {
     private boolean destaque;
 
     public Noticia() {}
-
-    public Integer getId() { return id; }
-    public void setId(Integer id) { this.id = id; }
 
     public String getTitulo() { return titulo; }
     public void setTitulo(String titulo) { this.titulo = titulo; }
@@ -53,4 +49,7 @@ public class Noticia {
 
     public boolean isDestaque() { return destaque; }
     public void setDestaque(boolean destaque) { this.destaque = destaque; }
+
+    @Override
+    public String getDescricao() { return "notícia \"" + titulo + "\""; }
 }

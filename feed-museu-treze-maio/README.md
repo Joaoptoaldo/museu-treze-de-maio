@@ -47,7 +47,8 @@ As senhas são guardadas como hash BCrypt.
 
 ```
 src/main/java/com/example/firstapp/
-├── HelloApplication.java   # classe principal (abre a tela de Login)
+├── MuseuApplication.java   # classe principal (abre a tela de Login)
+├── Launcher.java           # ponto de entrada (rode este pelo Run, não a MuseuApplication)
 ├── model/                  # classes de domínio: Usuario, Categoria, Noticia
 ├── controller/             # controle das telas (um controller por FXML)
 ├── dao/                    # acesso aos dados (JDBC): UsuarioDAO, CategoriaDAO, NoticiaDAO
@@ -70,7 +71,7 @@ banco.sql                                       # script do banco
 | Maven como gerenciador de dependências | ✅ Atende |
 | Pastas `model` / `controller` / `view` / `dao` | ✅ Atende |
 | POO: Encapsulamento | ⚠️ Atende parcialmente (ver item 3 abaixo) |
-| POO: Herança | ❌ Só existe `HelloApplication extends Application`, que o JavaFX exige |
+| POO: Herança | ❌ Só existe `MuseuApplication extends Application`, que o JavaFX exige |
 | POO: Polimorfismo | ❌ Só existe o `toString()` sobrescrito em `Categoria` |
 | POO: Classes abstratas e interfaces | ✅ Entidade |
 
@@ -119,5 +120,4 @@ banco.sql                                       # script do banco
    Abrir e salvar cada `.fxml` no Scene Builder, para ficar no formato que ele gera.
 7. **Testes**
    O JUnit já está no `pom.xml`, mas não existe `src/test`. Testar pelo menos as validações e os models.
-8. **Nomes vindos do modelo do IntelliJ**
-   Renomear `HelloApplication` (por exemplo, `MuseuApplication`) e ajustar o `mainClass` no `pom.xml`. Opcionalmente, trocar também `groupId`/`artifactId`.
+8. ✅ ~~**Nomes vindos do modelo do IntelliJ**~~ — feito: `HelloApplication` virou `MuseuApplication`, com `Launcher.java` e `pom.xml` ajustados.
