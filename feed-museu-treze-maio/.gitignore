@@ -1,3 +1,6 @@
+# Credenciais locais do banco
+src/main/resources/db.properties
+
 target/
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
