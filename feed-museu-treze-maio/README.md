@@ -73,7 +73,7 @@ banco.sql                                       # script do banco
 | POO: Encapsulamento | ⚠️ Atende parcialmente (ver item 3 abaixo) |
 | POO: Herança | ❌ Só existe `MuseuApplication extends Application`, que o JavaFX exige |
 | POO: Polimorfismo | ❌ Só existe o `toString()` sobrescrito em `Categoria` |
-| POO: Classes abstratas e interfaces | ❌ Não há nenhuma |
+| POO: Classes abstratas e interfaces | ✅ Entidade |
 
 ---
 
