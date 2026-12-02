@@ -28,7 +28,7 @@
 
 ## 🟠 Requisitos técnicos obrigatórios (citados explicitamente no enunciado)
 
-3. **Credenciais do banco direto no código (RNF07)**
+3. **Credenciais do banco direto no código (RNF07) — Concluído**
    `Db.java` tem usuário/senha do MySQL escritos no `.java`. O enunciado pede:
    *"Credenciais de acesso ao banco fora do código-fonte (arquivo de configuração),
    com um arquivo de exemplo no repositório."*
@@ -36,7 +36,7 @@
      no `.gitignore`) e `db.properties.example` (sem a senha real, esse sim vai pro
      Git). `Db.java` passa a ler esse arquivo com `Properties`/`ClassLoader`.
 
-4. **POO incompleta** (pesa na nota do módulo funcional — 4,5 pontos)
+4. **POO incompleta - Concluído** (pesa na nota do módulo funcional — 4,5 pontos)
    - ✅ **Feito (02/12):** classe abstrata `Entidade` (ideia original do Gabriel,
      trazida de um commit direto na `main` que tinha ficado incompleto e com um
      `@Override` faltando) com o campo `id` comum, estendida por `Usuario`,

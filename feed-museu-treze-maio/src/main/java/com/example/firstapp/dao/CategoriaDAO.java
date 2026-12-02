@@ -1,14 +1,19 @@
 package com.example.firstapp.dao;
 
-import com.example.firstapp.db.Db;
-import com.example.firstapp.model.Categoria;
-
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-public class CategoriaDAO {
+import com.example.firstapp.db.Db;
+import com.example.firstapp.model.Categoria;
 
+public class CategoriaDAO implements Dao<Categoria> {
+
+    @Override
     public void inserir(Categoria c) throws SQLException {
         final String sql = "INSERT INTO categoria (nome) VALUES (?)";
         try (Connection conn = Db.getConnection();
@@ -21,6 +26,7 @@ public class CategoriaDAO {
         }
     }
 
+    @Override
     public void atualizar(Categoria c) throws SQLException {
         if (c.getId() == null) throw new SQLException("ID nulo para atualizar.");
         final String sql = "UPDATE categoria SET nome=? WHERE id=?";
@@ -32,6 +38,7 @@ public class CategoriaDAO {
         }
     }
 
+    @Override
     public void excluir(int id) throws SQLException {
         final String sql = "DELETE FROM categoria WHERE id=?";
         try (Connection conn = Db.getConnection();
@@ -41,6 +48,7 @@ public class CategoriaDAO {
         }
     }
 
+    @Override
     public List<Categoria> listar() throws SQLException {
         final String sql = "SELECT id, nome FROM categoria ORDER BY nome";
         List<Categoria> lista = new ArrayList<>();

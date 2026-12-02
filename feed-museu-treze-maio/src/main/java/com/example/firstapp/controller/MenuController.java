@@ -1,14 +1,15 @@
 package com.example.firstapp.controller;
 
+import java.util.ArrayList;
+
 import com.example.firstapp.model.Usuario;
 import com.example.firstapp.util.Janela;
 import com.example.firstapp.util.Sessao;
+
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.stage.Window;
-
-import java.util.ArrayList;
 
 public class MenuController {
 
@@ -19,7 +20,7 @@ public class MenuController {
 
     @FXML
     public void initialize() {
-        Usuario u = Sessao.usuarioLogado;
+        Usuario u = Sessao.getUsuarioLogado();
         lblUsuario.setText("Olá, " + u.getNome() + " (" + u.getPerfil() + ")");
 
         // ADMIN  -> tudo
@@ -46,7 +47,7 @@ public class MenuController {
 
     @FXML
     private void onSair() {
-        Sessao.usuarioLogado = null;
+        Sessao.logout();
         for (Window w : new ArrayList<>(Window.getWindows())) w.hide();
         Janela.abrir("LoginView.fxml", "Login");
     }

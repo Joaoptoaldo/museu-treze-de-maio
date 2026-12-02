@@ -1,13 +1,18 @@
 package com.example.firstapp.dao;
 
-import com.example.firstapp.db.Db;
-import com.example.firstapp.model.Noticia;
-
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.Date;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-public class NoticiaDAO {
+import com.example.firstapp.db.Db;
+import com.example.firstapp.model.Noticia;
+
+public class NoticiaDAO implements Dao<Noticia> {
 
     // SELECT com JOIN para trazer o nome da categoria e do autor
     private static final String SELECT =
@@ -17,6 +22,7 @@ public class NoticiaDAO {
             "JOIN categoria c ON c.id = n.categoria_id " +
             "JOIN usuario u ON u.id = n.autor_id ";
 
+    @Override
     public void inserir(Noticia n) throws SQLException {
         final String sql = "INSERT INTO noticia (titulo, resumo, texto, imagem_capa, categoria_id, autor_id, data_publicacao, situacao, destaque) " +
                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
@@ -39,6 +45,7 @@ public class NoticiaDAO {
     }
 
     // O autor não muda ao editar (continua quem cadastrou)
+    @Override
     public void atualizar(Noticia n) throws SQLException {
         if (n.getId() == null) throw new SQLException("ID nulo para atualizar.");
         final String sql = "UPDATE noticia SET titulo=?, resumo=?, texto=?, imagem_capa=?, categoria_id=?, " +
@@ -58,6 +65,7 @@ public class NoticiaDAO {
         }
     }
 
+    @Override
     public void excluir(int id) throws SQLException {
         final String sql = "DELETE FROM noticia WHERE id=?";
         try (Connection conn = Db.getConnection();
@@ -68,6 +76,7 @@ public class NoticiaDAO {
     }
 
     // Todas as notícias
+    @Override
     public List<Noticia> listar() throws SQLException {
         final String sql = SELECT + "ORDER BY n.id DESC";
         List<Noticia> lista = new ArrayList<>();

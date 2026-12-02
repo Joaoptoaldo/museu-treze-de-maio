@@ -1,17 +1,33 @@
 package com.example.firstapp.dao;
 
-import com.example.firstapp.db.Db;
-import com.example.firstapp.model.Usuario;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-public class UsuarioDAO {
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+
+import com.example.firstapp.db.Db;
+import com.example.firstapp.model.Usuario;
+
+public class UsuarioDAO implements Dao<Usuario> {
 
     // Spring Security: gera e confere o hash BCrypt das senhas
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+
+    @Override
+    public void inserir(Usuario u) throws SQLException {
+        if (u.getSenha() == null || u.getSenha().isBlank()) {
+            throw new IllegalArgumentException(
+                    "A senha é obrigatória para cadastrar um usuário."
+            );
+        }
+
+        inserir(u, u.getSenha());
+    }
 
     public void inserir(Usuario u, String senhaTexto) throws SQLException {
         final String sql = "INSERT INTO usuario (nome, email, senha, perfil, ativo) VALUES (?, ?, ?, ?, ?)";
@@ -29,6 +45,7 @@ public class UsuarioDAO {
         }
     }
 
+    @Override
     public void atualizar(Usuario u) throws SQLException {
         if (u.getId() == null) throw new SQLException("ID nulo para atualizar.");
         final String sql = "UPDATE usuario SET nome=?, email=?, perfil=?, ativo=? WHERE id=?";
@@ -68,6 +85,18 @@ public class UsuarioDAO {
         return null;
     }
 
+    @Override
+    public void excluir(int id) throws SQLException {
+        final String sql = "DELETE FROM usuario WHERE id=?";
+
+        try (Connection conn = Db.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            ps.executeUpdate();
+        }
+    }
+
+    @Override
     public List<Usuario> listar() throws SQLException {
         final String sql = "SELECT id, nome, email, senha, perfil, ativo FROM usuario ORDER BY id DESC";
         List<Usuario> lista = new ArrayList<>();

@@ -1,15 +1,22 @@
 package com.example.firstapp.controller;
 
+import java.sql.SQLException;
+import java.sql.SQLIntegrityConstraintViolationException;
+
 import com.example.firstapp.dao.UsuarioDAO;
 import com.example.firstapp.model.Usuario;
 import com.example.firstapp.util.Sessao;
+
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.scene.control.*;
-
-import java.sql.SQLException;
-import java.sql.SQLIntegrityConstraintViolationException;
+import javafx.scene.control.Alert;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
 
 // Tela do ADMIN: cadastra usuários, define perfil e ativa/desativa
 public class UsuarioController {
@@ -83,7 +90,7 @@ public class UsuarioController {
             validar(nome, email, senha, perfil, id == null);
 
             // o admin não pode desativar a si mesmo
-            if (id != null && id.equals(Sessao.usuarioLogado.getId()) && !chkAtivo.isSelected())
+            if (id != null && id.equals(Sessao.getUsuarioLogado().getId()) && !chkAtivo.isSelected())
                 throw new IllegalArgumentException("Você não pode desativar o seu próprio usuário.");
 
             Usuario u = new Usuario(id, nome, email, null, perfil, chkAtivo.isSelected());
