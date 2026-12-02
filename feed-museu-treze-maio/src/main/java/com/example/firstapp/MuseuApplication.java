@@ -9,7 +9,7 @@ import javafx.stage.Stage;
 import java.io.IOException;
 import java.sql.SQLException;
 
-public class HelloApplication extends Application {
+public class MuseuApplication extends Application {
     @Override
     public void start(Stage stage) throws IOException {
         // Cria o administrador via código (admin@museu.com / admin123) se ainda não houver usuários
@@ -20,7 +20,7 @@ public class HelloApplication extends Application {
         }
 
         FXMLLoader fxml = new FXMLLoader(
-                HelloApplication.class.getResource("/com/example/firstapp/view/LoginView.fxml")
+                MuseuApplication.class.getResource("/com/example/firstapp/view/LoginView.fxml")
         );
         Scene scene = new Scene(fxml.load());
         stage.setTitle("Login");
