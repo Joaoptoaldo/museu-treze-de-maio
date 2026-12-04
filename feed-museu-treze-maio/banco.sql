@@ -39,9 +39,8 @@ CREATE TABLE IF NOT EXISTS noticia (
     FOREIGN KEY (autor_id)     REFERENCES usuario(id)
 );
 
--- Categorias iniciais
-INSERT INTO categoria (nome) VALUES
-('Exposições'), ('Eventos'), ('Acervo'), ('Comunidade'), ('Oficinas');
-
--- O usuário administrador NÃO é criado aqui:
--- o próprio sistema cria (admin@museu.com / admin123) ao abrir, se não existir nenhum usuário.
+-- Os dados iniciais, incluindo o administrador, são inseridos
+-- pelo script dados_iniciais.sql.
+--
+-- Caso a aplicação seja iniciada sem usuários cadastrados,
+-- ela cria automaticamente o administrador padrão.
