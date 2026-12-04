@@ -1,123 +1,190 @@
 # Módulo de Notícias — Museu Treze de Maio
 
-Aplicação desktop em **Java + JavaFX**, com **Maven** e banco **MySQL**, para cadastro e publicação de notícias.
+Aplicação desktop desenvolvida em **Java 21, JavaFX, Maven e MySQL**, destinada ao gerenciamento e à publicação de notícias do Museu Treze de Maio.
 
-Entidades do sistema: **Usuário**, **Categoria** e **Notícia**.
+Entidades principais: **Usuário**, **Categoria** e **Notícia**.
 
 ---
 
-## Como rodar
+## 1. Pré-requisitos
 
-### Pré-requisitos
+- JDK 21 ou superior.
+- MySQL 8 ou superior.
+- Não é necessário instalar o Maven: o projeto utiliza Maven Wrapper.
 
-- JDK 21 ou superior
-- MySQL 8 rodando localmente
-- Não é preciso instalar o Maven: o projeto já traz o wrapper (`mvnw`)
+## 2. Preparação do banco de dados
 
-### 1. Criar o banco de dados
+O projeto disponibiliza dois scripts SQL, que devem ser executados nesta ordem.
 
-Execute o script `banco.sql` no seu MySQL. Ele cria o banco `bdaula01`, as tabelas e as categorias iniciais:
+### 2.1. Criar a estrutura
+
+Execute `banco.sql` no MySQL Workbench ou pelo terminal:
 
 ```bash
 mysql -u root -p < banco.sql
 ```
 
-Depois confira os dados de conexão (usuário, senha e porta) em `src/main/java/com/example/firstapp/db/Db.java`. O padrão é `root`, sem senha, em `localhost:3306`.
+Esse script cria o banco `bdaula01` e as tabelas:
 
-### 2. Rodar a aplicação
+- `usuario`
+- `categoria`
+- `noticia`
+
+### 2.2. Inserir os dados iniciais
+
+Após criar a estrutura, execute `dados_iniciais.sql`:
 
 ```bash
-./mvnw clean javafx:run        # macOS / Linux
-mvnw.cmd clean javafx:run      # Windows
+mysql -u root -p bdaula01 < dados_iniciais.sql
 ```
 
-### Login inicial
+Esse arquivo contém os dados de demonstração:
 
-Se o banco não tiver nenhum usuário, a aplicação cria o administrador automaticamente ao abrir:
+- Um usuário ADMIN;
+- Um usuário EDITOR;
+- Um usuário LEITOR;
+- Cinco categorias;
+- Três notícias demonstrativas.
 
-| E-mail | Senha |
-|---|---|
-| `admin@museu.com` | `admin123` |
+As senhas dos usuários são armazenadas com hash BCrypt.
 
-As senhas são guardadas como hash BCrypt.
+**Importante:** execute `dados_iniciais.sql` apenas uma vez em um banco recém-criado. A execução repetida pode provocar duplicação de registros ou conflito de chaves primárias.
+
+### 2.3. Usuários para demonstração
+
+| Perfil | E-mail | Senha |
+|---|---|---|
+| ADMIN | `admin@museu.com` | `admin123` |
+| EDITOR | `editor@museu.com` | `editor123` |
+| LEITOR | `leitor@museu.com` | `leitor123` |
+
+Essas credenciais são destinadas exclusivamente ao ambiente acadêmico de demonstração.
+
+Caso a aplicação seja iniciada com a tabela `usuario` vazia, o sistema cria automaticamente um administrador inicial (`admin@museu.com` / `admin123`).
+
+## 3. Configuração da conexão com o banco
+
+Antes de executar a aplicação, copie:
+
+`src/main/resources/db.properties.example`
+
+para:
+
+`src/main/resources/db.properties`
+
+Configure as credenciais locais do MySQL:
+
+- `db.url`: endereço JDBC do banco;
+- `db.user`: usuário do MySQL;
+- `db.password`: senha do MySQL.
+
+O arquivo `db.properties` contém credenciais locais e não deve ser enviado ao Git.
+
+Opcionalmente, as variáveis de ambiente `DB_URL`, `DB_USER` e `DB_PASSWORD` podem sobrescrever as configurações do arquivo.
+
+## 4. Executar a aplicação
+
+Na pasta `feed-museu-treze-maio`, execute:
+
+**Windows (PowerShell):**
+
+```powershell
+.\mvnw.cmd clean javafx:run
+```
+
+**macOS / Linux:**
+
+```bash
+./mvnw clean javafx:run
+```
 
 ---
 
-## Estrutura do projeto
+## 5. Estrutura do projeto
 
-```
+```text
 src/main/java/com/example/firstapp/
-├── MuseuApplication.java   # classe principal (abre a tela de Login)
-├── Launcher.java           # ponto de entrada (rode este pelo Run, não a MuseuApplication)
-├── model/                  # classes de domínio: Usuario, Categoria, Noticia
-├── controller/             # controle das telas (um controller por FXML)
-├── dao/                    # acesso aos dados (JDBC): UsuarioDAO, CategoriaDAO, NoticiaDAO
-├── db/                     # conexão com o MySQL (Db.java)
-└── util/                   # Janela (abre telas) e Sessao (usuário logado)
+├── MuseuApplication.java
+├── Launcher.java
+├── model/
+│   ├── Entidade.java
+│   ├── Usuario.java
+│   ├── Categoria.java
+│   └── Noticia.java
+├── controller/
+├── dao/
+│   ├── Dao.java
+│   ├── UsuarioDAO.java
+│   ├── CategoriaDAO.java
+│   └── NoticiaDAO.java
+├── db/
+│   └── Db.java
+└── util/
+    ├── Janela.java
+    └── Sessao.java
 
-src/main/resources/com/example/firstapp/view/   # telas JavaFX (.fxml)
-banco.sql                                       # script do banco
+src/main/resources/
+├── db.properties.example
+└── com/example/firstapp/view/
+    └── arquivos FXML das telas
+
+banco.sql
+dados_iniciais.sql
 ```
 
 ---
 
-## Situação em relação aos requisitos técnicos
+## 6. Requisitos técnicos implementados
 
 | Requisito | Situação |
 |---|---|
-| Desenvolvido exclusivamente em Java | ✅ Atende |
-| Interface gráfica em JavaFX | ✅ Atende (8 telas FXML) |
-| Scene Builder (recomendado) | ⚠️ Os FXML parecem escritos à mão (imports com `*`, cabeçalho sem versão) |
-| Maven como gerenciador de dependências | ✅ Atende |
-| Pastas `model` / `controller` / `view` / `dao` | ✅ Atende |
-| POO: Encapsulamento | ⚠️ Atende parcialmente (ver item 3 abaixo) |
-| POO: Herança | ❌ Só existe `MuseuApplication extends Application`, que o JavaFX exige |
-| POO: Polimorfismo | ❌ Só existe o `toString()` sobrescrito em `Categoria` |
-| POO: Classes abstratas e interfaces | ✅ Entidade |
+| Java e JavaFX | Implementado |
+| Maven | Implementado |
+| Banco MySQL com acesso JDBC | Implementado |
+| Uso de PreparedStatement | Implementado |
+| Organização em camadas | Implementado |
+| Senhas armazenadas com BCrypt | Implementado |
+| Credenciais do banco externalizadas (RNF07) | Implementado |
+| Encapsulamento | Implementado |
+| Herança | Implementado |
+| Polimorfismo | Implementado |
+| Classes abstratas | Implementado |
+| Interfaces | Implementado |
+
+### Aplicação de POO
+
+- **Classe abstrata `Entidade`:** concentra o atributo `id` compartilhado pelas entidades.
+- **Herança:** `Usuario`, `Categoria` e `Noticia` estendem `Entidade`.
+- **Polimorfismo:** as entidades implementam `getDescricao()` com comportamentos próprios.
+- **Interface genérica `Dao<T>`:** define operações de inserção, atualização, exclusão e listagem, implementadas por `UsuarioDAO`, `CategoriaDAO` e `NoticiaDAO`.
+- **Encapsulamento:** `Sessao` mantém o usuário autenticado como atributo privado e disponibiliza métodos de acesso, alteração e logout.
 
 ---
 
-## O que ainda falta implementar
+## 7. Funcionalidades implementadas
 
-### Obrigatório (para atender aos requisitos de POO)
+- Login e logout;
+- Gerenciamento de usuários;
+- Ativação e desativação de usuários;
+- Edição dos próprios dados;
+- Gerenciamento de categorias;
+- Cadastro e edição de notícias;
+- Notícias em rascunho, publicadas ou arquivadas;
+- Associação de notícias a categorias e autores;
+- Feed de notícias publicadas;
+- Destaques, filtro por categoria e busca por palavra-chave;
+- Visualização completa de notícias.
 
-1. **Interface para os DAOs (interface e polimorfismo)**
-   Os três DAOs repetem os mesmos métodos. Criar uma interface genérica, por exemplo:
-   ```java
-   public interface Dao<T> {
-       void inserir(T obj) throws SQLException;
-       void atualizar(T obj) throws SQLException;
-       void excluir(int id) throws SQLException;
-       List<T> listar() throws SQLException;
-   }
-   ```
-   E fazer `CategoriaDAO implements Dao<Categoria>`, `NoticiaDAO implements Dao<Noticia>` e assim por diante. Nos controllers, declarar `Dao<Categoria> dao = new CategoriaDAO();`.
-   > `UsuarioDAO.inserir(Usuario, String senha)` recebe a senha separada. Dá para passar a senha pelo próprio objeto antes de inserir, ou manter esse método extra além do da interface.
+---
 
-2. **Classe abstrata base para as entidades (classe abstrata e herança)**
-   `Usuario`, `Categoria` e `Noticia` repetem o atributo `id` com `getId()`/`setId()`. Criar:
-   ```java
-   public abstract class Entidade {
-       private Integer id;
-       public Integer getId() { return id; }
-       public void setId(Integer id) { this.id = id; }
-   }
-   ```
-   E fazer as três classes `extends Entidade`. Também é possível declarar um método abstrato, como `public abstract String getDescricao();`, para cada classe implementar do seu jeito (polimorfismo).
+## 8. Pendências e melhorias identificadas
 
-3. **Corrigir o encapsulamento em `Sessao`**
-   Hoje o atributo é público: `public static Usuario usuarioLogado;`. Deixar `private` e expor métodos:
-   `getUsuarioLogado()`, `setUsuarioLogado(Usuario)` e `logout()`.
+As seguintes funcionalidades ainda precisam de atenção:
 
-### Recomendado (melhora a nota e a qualidade)
+1. **Auto-cadastro de leitores (RF01):** implementar uma tela pública de cadastro, garantindo que o novo usuário receba sempre o perfil LEITOR.
+2. **Restrição de notícias por autor (RN05 e RNF06):** garantir que editores visualizem, editem e excluam somente as próprias notícias, aplicando as verificações na lógica da aplicação.
+3. **Testes automatizados:** ampliar a cobertura com testes de unidade e integração.
+4. **Documentação complementar:** concluir o diagrama do banco de dados e os demais documentos exigidos pelo trabalho.
 
-4. **Enums no lugar de texto**
-   - `Perfil { ADMIN, EDITOR, LEITOR }` em `Usuario`
-   - `Situacao { RASCUNHO, PUBLICADA, ARQUIVADA }` em `Noticia`
-5. **Composição no model `Noticia`**
-   Trocar `categoriaId`/`categoriaNome` e `autorId`/`autorNome` por referências `Categoria categoria` e `Usuario autor`.
-6. **Scene Builder**
-   Abrir e salvar cada `.fxml` no Scene Builder, para ficar no formato que ele gera.
-7. **Testes**
-   O JUnit já está no `pom.xml`, mas não existe `src/test`. Testar pelo menos as validações e os models.
-8. ✅ ~~**Nomes vindos do modelo do IntelliJ**~~ — feito: `HelloApplication` virou `MuseuApplication`, com `Launcher.java` e `pom.xml` ajustados.
+As melhorias acima não devem ser confundidas com os requisitos de POO já implementados.
+
