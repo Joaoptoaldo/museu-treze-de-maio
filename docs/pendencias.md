@@ -13,17 +13,14 @@
    - Validação de campos, formato de e-mail, confirmação de senha e e-mail duplicado.
    - Cadastro e autenticação testados com sucesso.
 
-2. **Editor consegue editar/excluir notícias de outros editores (RN05 + RNF06)**
-   Regra: *"O editor gerencia apenas as próprias notícias. O administrador gerencia
-   todas."* O enunciado também cobra: *"O controle de acesso por perfil deve ser
-   aplicado na lógica da aplicação, e não apenas escondendo botões."*
-   Hoje `NoticiaController.recarregarTabela()` chama `dao.listar()` sem filtro, e
-   `NoticiaDAO.atualizar()`/`excluir()` não conferem o autor. Um Editor vê e pode
-   mexer nas notícias de qualquer outro Editor.
-   - Onde mexer: em `NoticiaController`, se `Sessao.usuarioLogado.getPerfil().equals("EDITOR")`,
-     filtrar a lista (ou criar `NoticiaDAO.listarPorAutor(autorId)` e usar quando não
-     for admin). Também vale impedir no `onSalvar()`/`onExcluir()` editar notícia que
-     não seja do próprio autor (dupla checagem, não só esconder o botão).
+2. **Restrição de notícias por autor (RN05 + RNF06) — Concluído**
+   - `NoticiaDAO.listarPorAutor()` retorna somente as notícias do editor autenticado.
+   - `NoticiaDAO.atualizarDoAutor()` e `excluirDoAutor()` verificam o ID da notícia e o ID do autor diretamente no SQL.
+   - `NoticiaController` verifica o perfil do usuário antes de permitir operações de gerenciamento.
+   - Editores podem visualizar, editar e excluir somente as próprias notícias.
+   - Administradores podem gerenciar notícias de qualquer autor.
+   - Usuários sem permissão não conseguem utilizar as operações de gerenciamento, mesmo com acesso direto à tela.
+   - Testes executados após a implementação aprovados.
 
 ## 🟠 Requisitos técnicos obrigatórios (citados explicitamente no enunciado)
 
@@ -49,8 +46,8 @@
 5. **Carga inicial de dados — Concluída**
    - `banco.sql`: criação do banco e das tabelas.
    - `dados_iniciais.sql`: cinco categorias, três usuários de teste e três notícias demonstrativas.
-   - `Senhas dos usuários armazenadas com hash BCrypt.
-   - `Carga restaurada e validada em banco de teste separado.
+   - Senhas dos usuários armazenadas com hash BCrypt.
+   - Carga restaurada e validada em banco de teste separado.
 
 ## 🔵 Revisão do banco de dados (`banco.sql`)
 
