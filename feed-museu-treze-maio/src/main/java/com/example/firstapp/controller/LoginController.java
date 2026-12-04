@@ -21,6 +21,11 @@ public class LoginController {
     private final UsuarioDAO dao = new UsuarioDAO();
 
     @FXML
+    private void onCadastro() {
+        Janela.abrir("CadastroView.fxml", "Criar conta");
+    }
+
+    @FXML
     private void onEntrar() {
         try {
             String email = txtEmail.getText() == null ? "" : txtEmail.getText().trim();

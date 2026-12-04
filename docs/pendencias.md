@@ -5,14 +5,13 @@
 
 ## 🔴 Bugs de regra de negócio (achados lendo o código)
 
-1. **Falta tela de auto-cadastro (RF01)**
-   O enunciado pede: *"o visitante pode se cadastrar como leitor, informando nome,
-   e-mail e senha."* Hoje a `LoginView.fxml` só tem Entrar — não existe nenhuma tela
-   pública de cadastro. A única forma de criar usuário é um admin já logado criar
-   manualmente em "Usuários".
-   - Onde mexer: criar `CadastroView.fxml` + `CadastroController`, com um botão/link
-     na `LoginView` pra abrir essa tela. O cadastro deve sempre gravar perfil `LEITOR`
-     (regra RN02), nunca deixar a pessoa escolher o perfil.
+1. **Auto-cadastro de leitores (RF01) — Concluído**
+   - Criada a tela `CadastroView.fxml` e o controller `CadastroController`.
+   - Adicionado acesso ao cadastro pela `LoginView.fxml`.
+   - O método `UsuarioDAO.cadastrarLeitor()` define obrigatoriamente o perfil `LEITOR`.
+   - Senhas armazenadas com hash BCrypt.
+   - Validação de campos, formato de e-mail, confirmação de senha e e-mail duplicado.
+   - Cadastro e autenticação testados com sucesso.
 
 2. **Editor consegue editar/excluir notícias de outros editores (RN05 + RNF06)**
    Regra: *"O editor gerencia apenas as próprias notícias. O administrador gerencia
@@ -47,15 +46,11 @@
    - ⬜ Falta ainda: corrigir o encapsulamento de `Sessao.usuarioLogado`, que hoje é
      `public static` (deveria ser `private` com métodos `get`/`set`/`logout`).
 
-5. **Carga inicial de dados incompleta**
-   O enunciado pede, para a Fase 2: *"scripts do banco de dados: criação das tabelas
-   e carga inicial de dados (usuários de teste, categorias e algumas notícias de
-   exemplo)."* O `banco.sql` hoje só tem as categorias. Faltam usuários de teste
-   (um de cada perfil) e notícias de exemplo.
-   - Atenção: a senha no banco precisa estar em hash BCrypt, não texto puro — não dá
-     pra simplesmente escrever a senha no INSERT do SQL. Ou gera o hash antes e cola
-     fixo no INSERT, ou cria esses usuários pelo próprio app (tela de Usuários) e
-     depois exporta o banco com `mysqldump`.
+5. **Carga inicial de dados — Concluída**
+   - `banco.sql`: criação do banco e das tabelas.
+   - `dados_iniciais.sql`: cinco categorias, três usuários de teste e três notícias demonstrativas.
+   - `Senhas dos usuários armazenadas com hash BCrypt.
+   - `Carga restaurada e validada em banco de teste separado.
 
 ## 🔵 Revisão do banco de dados (`banco.sql`)
 

@@ -7,15 +7,33 @@
 <VBox xmlns="http://javafx.com/javafx"
       xmlns:fx="http://javafx.com/fxml"
       fx:controller="com.example.firstapp.controller.LoginController"
-      alignment="CENTER" spacing="10" prefWidth="360" prefHeight="260">
+      alignment="CENTER" spacing="10" prefWidth="360" prefHeight="300">
 
-    <padding><Insets topRightBottomLeft="20"/></padding>
+    <padding>
+        <Insets topRightBottomLeft="20"/>
+    </padding>
 
-    <Label text="Museu Treze de Maio" style="-fx-font-size: 18; -fx-font-weight: bold;"/>
+    <Label text="Museu Treze de Maio"
+           style="-fx-font-size: 18; -fx-font-weight: bold;"/>
+
     <Label text="Módulo de Notícias"/>
 
-    <TextField fx:id="txtEmail" promptText="E-mail"/>
-    <PasswordField fx:id="txtSenha" promptText="Senha" onAction="#onEntrar"/>
+    <TextField fx:id="txtEmail"
+               promptText="E-mail"/>
 
-    <Button text="Entrar" onAction="#onEntrar" defaultButton="true"/>
+    <PasswordField fx:id="txtSenha"
+                   promptText="Senha"
+                   onAction="#onEntrar"/>
+
+    <Button text="Entrar"
+            onAction="#onEntrar"
+            defaultButton="true"/>
+
+    <Separator/>
+
+    <Label text="Ainda não tem uma conta?"/>
+
+    <Button text="Cadastre-se"
+            onAction="#onCadastro"/>
+
 </VBox>
