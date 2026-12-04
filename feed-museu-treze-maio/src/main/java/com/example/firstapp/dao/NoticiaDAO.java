@@ -88,6 +88,70 @@ public class NoticiaDAO implements Dao<Noticia> {
         return lista;
     }
 
+    // Lista somente as notícias cadastradas pelo autor informado
+    public List<Noticia> listarPorAutor(int autorId) throws SQLException {
+        final String sql = SELECT + "WHERE n.autor_id = ? ORDER BY n.id DESC";
+
+        List<Noticia> lista = new ArrayList<>();
+
+        try (Connection conn = Db.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, autorId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    lista.add(map(rs));
+                }
+            }
+        }
+
+        return lista;
+    }
+
+    // Atualiza uma notícia somente se ela pertencer ao autor informado
+    public boolean atualizarDoAutor(Noticia n, int autorId) throws SQLException {
+        if (n.getId() == null) {
+            throw new SQLException("ID nulo para atualizar.");
+        }
+
+        final String sql = "UPDATE noticia SET titulo=?, resumo=?, texto=?, imagem_capa=?, categoria_id=?, " +
+                "data_publicacao=?, situacao=?, destaque=? WHERE id=? AND autor_id=?";
+
+        try (Connection conn = Db.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, n.getTitulo());
+            ps.setString(2, n.getResumo());
+            ps.setString(3, n.getTexto());
+            ps.setString(4, n.getImagemCapa());
+            ps.setInt(5, n.getCategoriaId());
+            ps.setDate(6, n.getDataPublicacao() == null
+                    ? null
+                    : Date.valueOf(n.getDataPublicacao()));
+            ps.setString(7, n.getSituacao());
+            ps.setBoolean(8, n.isDestaque());
+            ps.setInt(9, n.getId());
+            ps.setInt(10, autorId);
+
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    // Exclui uma notícia somente se ela pertencer ao autor informado
+    public boolean excluirDoAutor(int id, int autorId) throws SQLException {
+        final String sql = "DELETE FROM noticia WHERE id = ? AND autor_id = ?";
+
+        try (Connection conn = Db.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, id);
+            ps.setInt(2, autorId);
+
+            return ps.executeUpdate() > 0;
+        }
+    }
+
     // Feed: só PUBLICADAS, destaques no topo, depois da mais recente para a mais antiga.
     // categoriaId null = todas; palavra vazia = sem busca
     public List<Noticia> listarFeed(Integer categoriaId, String palavra) throws SQLException {

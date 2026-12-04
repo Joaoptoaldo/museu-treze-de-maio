@@ -9,6 +9,7 @@ import com.example.firstapp.dao.Dao;
 import com.example.firstapp.dao.NoticiaDAO;
 import com.example.firstapp.model.Categoria;
 import com.example.firstapp.model.Noticia;
+import com.example.firstapp.model.Usuario;
 import com.example.firstapp.util.Sessao;
 
 import javafx.collections.FXCollections;
@@ -46,7 +47,8 @@ public class NoticiaController {
     @FXML private TableColumn<Noticia, String> colData;
     @FXML private TableColumn<Noticia, String> colDestaque;
 
-    private final Dao<Noticia> dao = new NoticiaDAO();
+    private final NoticiaDAO noticiaDAO = new NoticiaDAO();
+    private final Dao<Noticia> dao = noticiaDAO;
     private final CategoriaDAO categoriaDAO = new CategoriaDAO();
     private final ObservableList<Noticia> dados = FXCollections.observableArrayList();
 
@@ -117,39 +119,63 @@ public class NoticiaController {
 
     @FXML
     private void onSalvar() {
+        Usuario usuario = obterUsuarioComPermissao();
+        if (usuario == null) return;
+
         try {
             String titulo = txtTitulo.getText() == null ? "" : txtTitulo.getText().trim();
             String resumo = txtResumo.getText() == null ? "" : txtResumo.getText().trim();
             String texto = txtTexto.getText() == null ? "" : txtTexto.getText().trim();
             String imagem = txtImagem.getText() == null ? "" : txtImagem.getText().trim();
+
             Categoria categoria = cbCategoria.getValue();
             String situacao = cbSituacao.getValue();
 
             validar(titulo, resumo, texto, categoria, situacao);
 
-            // ao publicar sem data, usa a data de hoje
-            if (situacao.equals("PUBLICADA") && dpData.getValue() == null) dpData.setValue(LocalDate.now());
+            if (situacao.equals("PUBLICADA") && dpData.getValue() == null) {
+                dpData.setValue(LocalDate.now());
+            }
 
             Noticia n = new Noticia();
+
             String idStr = txtId.getText();
-            n.setId((idStr == null || idStr.trim().isEmpty()) ? null : Integer.parseInt(idStr));
+            n.setId((idStr == null || idStr.trim().isEmpty())
+                    ? null
+                    : Integer.parseInt(idStr));
+
             n.setTitulo(titulo);
             n.setResumo(resumo);
             n.setTexto(texto);
             n.setImagemCapa(imagem.isEmpty() ? null : imagem);
             n.setCategoriaId(categoria.getId());
-            n.setAutorId(Sessao.getUsuarioLogado().getId()); // autor = quem está logado
+            n.setAutorId(usuario.getId());
             n.setDataPublicacao(dpData.getValue());
             n.setSituacao(situacao);
             n.setDestaque(chkDestaque.isSelected());
 
-            if (n.getId() == null) dao.inserir(n); else dao.atualizar(n);
+            if (n.getId() == null) {
+                dao.inserir(n);
+
+            } else if (ehAdministrador(usuario)) {
+                dao.atualizar(n);
+
+            } else if (!noticiaDAO.atualizarDoAutor(n, usuario.getId())) {
+                showError(
+                        "Acesso negado",
+                        "A notícia não existe ou não pertence a você."
+                );
+                return;
+            }
 
             recarregarTabela();
             onNovo();
+
             showInfo("Sucesso", "Notícia salva com sucesso.");
+
         } catch (IllegalArgumentException e) {
             showError("Validação", e.getMessage());
+
         } catch (SQLException e) {
             showError("Banco de dados", e.getMessage());
         }
@@ -157,30 +183,100 @@ public class NoticiaController {
 
     @FXML
     private void onExcluir() {
+        Usuario usuario = obterUsuarioComPermissao();
+        if (usuario == null) return;
+
         try {
             if (txtId.getText() == null || txtId.getText().trim().isEmpty()) {
                 showError("Atenção", "Selecione uma notícia para excluir.");
                 return;
             }
+
             int id = Integer.parseInt(txtId.getText());
 
-            Alert confirm = new Alert(Alert.AlertType.CONFIRMATION, "Excluir a notícia selecionada?", ButtonType.YES, ButtonType.NO);
+            Alert confirm = new Alert(
+                    Alert.AlertType.CONFIRMATION,
+                    "Excluir a notícia selecionada?",
+                    ButtonType.YES,
+                    ButtonType.NO
+            );
+
             confirm.setHeaderText("Confirmação");
             confirm.showAndWait();
 
             if (confirm.getResult() == ButtonType.YES) {
-                dao.excluir(id);
+                boolean excluida = true;
+
+                if (ehAdministrador(usuario)) {
+                    dao.excluir(id);
+                } else {
+                    excluida = noticiaDAO.excluirDoAutor(id, usuario.getId());
+                }
+
+                if (!excluida) {
+                    showError(
+                            "Acesso negado",
+                            "A notícia não existe ou não pertence a você."
+                    );
+                    return;
+                }
+
                 recarregarTabela();
                 onNovo();
             }
+
         } catch (SQLException e) {
             showError("Banco de dados", e.getMessage());
         }
     }
 
+    private boolean ehAdministrador(Usuario usuario) {
+        return usuario != null && "ADMIN".equals(usuario.getPerfil());
+    }
+
+    private boolean podeGerenciarNoticias(Usuario usuario) {
+        return usuario != null
+                && ("ADMIN".equals(usuario.getPerfil())
+                || "EDITOR".equals(usuario.getPerfil()));
+    }
+
+    private Usuario obterUsuarioComPermissao() {
+        Usuario usuario = Sessao.getUsuarioLogado();
+
+        if (usuario == null || usuario.getId() == null
+                || !podeGerenciarNoticias(usuario)) {
+            showError(
+                    "Acesso negado",
+                    "Somente administradores e editores podem gerenciar notícias."
+            );
+            return null;
+        }
+
+        return usuario;
+    }
+
     private void recarregarTabela() {
+        Usuario usuario = Sessao.getUsuarioLogado();
+
+        if (usuario == null || usuario.getId() == null
+                || !podeGerenciarNoticias(usuario)) {
+            dados.clear();
+
+            showError(
+                    "Acesso negado",
+                    "Somente administradores e editores podem visualizar as notícias."
+            );
+
+            return;
+        }
+
         try {
-            dados.setAll(dao.listar());
+            if (ehAdministrador(usuario)) {
+                dados.setAll(dao.listar());
+            } else {
+                dados.setAll(noticiaDAO.listarPorAutor(usuario.getId()));
+            }
+
         } catch (SQLException e) {
             showError("Banco de dados", e.getMessage());
         }
