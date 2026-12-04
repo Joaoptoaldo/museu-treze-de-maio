@@ -130,4 +130,37 @@ public class UsuarioDAO implements Dao<Usuario> {
                 rs.getBoolean("ativo")
         );
     }
+
+    public void cadastrarLeitor(String nome, String email, String senhaTexto)
+            throws SQLException {
+
+        if (nome == null || nome.isBlank()) {
+            throw new IllegalArgumentException("Nome é obrigatório.");
+        }
+
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException("E-mail é obrigatório.");
+        }
+
+        if (senhaTexto == null || senhaTexto.length() < 6) {
+            throw new IllegalArgumentException(
+                    "Senha deve ter pelo menos 6 caracteres."
+            );
+        }
+
+        final String sql = """
+                INSERT INTO usuario (nome, email, senha, perfil, ativo)
+                VALUES (?, ?, ?, 'LEITOR', TRUE)
+                """;
+
+        try (Connection conn = Db.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, nome.trim());
+            ps.setString(2, email.trim());
+            ps.setString(3, encoder.encode(senhaTexto));
+
+            ps.executeUpdate();
+        }
+    }
 }

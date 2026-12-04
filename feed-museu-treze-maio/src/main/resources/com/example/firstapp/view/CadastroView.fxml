@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.example.firstapp.controller.CadastroController"
+      alignment="CENTER"
+      spacing="12"
+      prefWidth="380"
+      prefHeight="420">
+
+    <padding>
+        <Insets top="24" right="28" bottom="24" left="28"/>
+    </padding>
+
+    <Label text="Criar conta"
+           style="-fx-font-size: 22; -fx-font-weight: bold;"/>
+
+    <Label text="Preencha os dados para se cadastrar."
+           style="-fx-text-fill: #666666;"/>
+
+    <TextField fx:id="txtNome"
+               promptText="Nome completo"
+               maxWidth="300"/>
+
+    <TextField fx:id="txtEmail"
+               promptText="E-mail"
+               maxWidth="300"/>
+
+    <PasswordField fx:id="txtSenha"
+                   promptText="Senha (mínimo 6 caracteres)"
+                   maxWidth="300"/>
+
+    <PasswordField fx:id="txtConfirmarSenha"
+                   promptText="Confirme sua senha"
+                   maxWidth="300"
+                   onAction="#onCadastrar"/>
+
+    <Button text="Criar conta"
+            onAction="#onCadastrar"
+            defaultButton="true"
+            maxWidth="300"/>
+
+    <HBox alignment="CENTER" spacing="5">
+        <Label text="Já possui uma conta?"/>
+        <Button text="Voltar ao login"
+                onAction="#onVoltar"
+                style="-fx-background-color: transparent; -fx-text-fill: #2673c9;"/>
+    </HBox>
+
+</VBox>
