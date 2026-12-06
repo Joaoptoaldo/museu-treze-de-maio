@@ -1,3 +1,3 @@
 db.url=jdbc:mysql://localhost:3306/bdaula01?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
 db.user=root
-db.password=sua-senha-aqui
+db.password=laboratorio
