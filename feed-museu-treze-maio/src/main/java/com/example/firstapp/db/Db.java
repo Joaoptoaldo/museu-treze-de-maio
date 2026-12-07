@@ -13,11 +13,24 @@ public class Db {
 
     public static Connection getConnection() throws SQLException {
 
-        Properties properties = loadProperties();
+        String url;
+        String user;
+        String password;
 
-        String url = getRequiredValue(properties, "db.url", "DB_URL");
-        String user = getRequiredValue(properties, "db.user", "DB_USER");
-        String password = getPassword(properties);
+        try {
+            Properties properties = loadProperties();
+
+            url = getRequiredValue(properties, "db.url", "DB_URL");
+            user = getRequiredValue(properties, "db.user", "DB_USER");
+            password = getPassword(properties);
+
+        } catch (IllegalStateException e) {
+            // Configuração ausente ou ilegível vira SQLException, para que as telas
+            // mostrem o aviso ao usuário em vez de encerrar a aplicação (RNF10).
+            throw new SQLException(
+                    e.getMessage() + ". Verifique o arquivo db.properties.", e
+            );
+        }
 
         return DriverManager.getConnection(url, user, password);
     }

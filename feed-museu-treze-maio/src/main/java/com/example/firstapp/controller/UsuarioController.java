@@ -51,8 +51,23 @@ public class UsuarioController {
         table.setItems(dados);
         table.getSelectionModel().selectedItemProperty().addListener((obs, old, sel) -> preencherFormulario(sel));
 
+        if (!verificarAdmin()) return;
+
         recarregarTabela();
         onNovo();
+    }
+
+    // Controle de acesso aplicado na lógica, não só no menu (RF06 / RNF06)
+    private boolean verificarAdmin() {
+        Usuario usuario = Sessao.getUsuarioLogado();
+
+        if (usuario == null || !"ADMIN".equals(usuario.getPerfil())) {
+            dados.clear();
+            showError("Acesso negado", "Somente administradores podem gerenciar usuários.");
+            return false;
+        }
+
+        return true;
     }
 
     private void preencherFormulario(Usuario u) {
@@ -78,6 +93,8 @@ public class UsuarioController {
 
     @FXML
     private void onSalvar() {
+        if (!verificarAdmin()) return;
+
         try {
             String nome = txtNome.getText() == null ? "" : txtNome.getText().trim();
             String email = txtEmail.getText() == null ? "" : txtEmail.getText().trim();
@@ -89,9 +106,15 @@ public class UsuarioController {
 
             validar(nome, email, senha, perfil, id == null);
 
-            // o admin não pode desativar a si mesmo
-            if (id != null && id.equals(Sessao.getUsuarioLogado().getId()) && !chkAtivo.isSelected())
+            // o admin não pode desativar a si mesmo nem tirar o próprio perfil de administrador,
+            // para o sistema nunca ficar sem um administrador logado
+            boolean editandoASiMesmo = id != null && id.equals(Sessao.getUsuarioLogado().getId());
+
+            if (editandoASiMesmo && !chkAtivo.isSelected())
                 throw new IllegalArgumentException("Você não pode desativar o seu próprio usuário.");
+
+            if (editandoASiMesmo && !"ADMIN".equals(perfil))
+                throw new IllegalArgumentException("Você não pode remover o seu próprio perfil de administrador.");
 
             Usuario u = new Usuario(id, nome, email, null, perfil, chkAtivo.isSelected());
 

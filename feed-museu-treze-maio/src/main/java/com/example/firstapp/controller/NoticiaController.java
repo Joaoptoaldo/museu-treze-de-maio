@@ -131,7 +131,7 @@ public class NoticiaController {
             Categoria categoria = cbCategoria.getValue();
             String situacao = cbSituacao.getValue();
 
-            validar(titulo, resumo, texto, categoria, situacao);
+            validar(titulo, resumo, texto, categoria, situacao, chkDestaque.isSelected());
 
             if (situacao.equals("PUBLICADA") && dpData.getValue() == null) {
                 dpData.setValue(LocalDate.now());
@@ -282,7 +282,8 @@ public class NoticiaController {
         }
     }
 
-    private void validar(String titulo, String resumo, String texto, Categoria categoria, String situacao) {
+    private void validar(String titulo, String resumo, String texto, Categoria categoria,
+                         String situacao, boolean destaque) {
         if (titulo.isEmpty()) throw new IllegalArgumentException("Título é obrigatório.");
         if (titulo.length() > 150) throw new IllegalArgumentException("Título deve ter no máximo 150 caracteres.");
         if (resumo.isEmpty()) throw new IllegalArgumentException("Resumo é obrigatório.");
@@ -290,6 +291,9 @@ public class NoticiaController {
         if (texto.isEmpty()) throw new IllegalArgumentException("Texto é obrigatório.");
         if (categoria == null) throw new IllegalArgumentException("Categoria é obrigatória.");
         if (situacao == null) throw new IllegalArgumentException("Situação é obrigatória.");
+        // RN08: somente notícias publicadas podem ser destaque
+        if (destaque && !"PUBLICADA".equals(situacao))
+            throw new IllegalArgumentException("Somente notícias publicadas podem ser marcadas como destaque.");
     }
 
     private void showError(String title, String msg) {

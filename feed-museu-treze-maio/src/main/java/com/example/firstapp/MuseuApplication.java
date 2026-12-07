@@ -4,6 +4,7 @@ import com.example.firstapp.dao.UsuarioDAO;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.stage.Stage;
 
 import java.io.IOException;
@@ -16,7 +17,12 @@ public class MuseuApplication extends Application {
         try {
             new UsuarioDAO().criarAdminPadrao();
         } catch (SQLException e) {
-            System.out.println("Não foi possível criar o admin padrão: " + e.getMessage());
+            // Avisa o usuário e segue para a tela de login, sem encerrar a aplicação (RNF10)
+            Alert alerta = new Alert(Alert.AlertType.ERROR);
+            alerta.setTitle("Banco de dados");
+            alerta.setHeaderText("Não foi possível conectar ao banco de dados");
+            alerta.setContentText(e.getMessage());
+            alerta.showAndWait();
         }
 
         FXMLLoader fxml = new FXMLLoader(
