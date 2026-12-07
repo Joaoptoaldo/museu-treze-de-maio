@@ -2,6 +2,8 @@ package com.example.firstapp.controller;
 
 import com.example.firstapp.dao.CategoriaDAO;
 import com.example.firstapp.model.Categoria;
+import com.example.firstapp.model.Usuario;
+import com.example.firstapp.util.Sessao;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -30,7 +32,22 @@ public class CategoriaController {
         table.setItems(dados);
         table.getSelectionModel().selectedItemProperty().addListener((obs, old, sel) -> preencherFormulario(sel));
 
+        if (!verificarAdmin()) return;
+
         recarregarTabela();
+    }
+
+    // Controle de acesso aplicado na lógica, não só no menu (RF06 / RNF06)
+    private boolean verificarAdmin() {
+        Usuario usuario = Sessao.getUsuarioLogado();
+
+        if (usuario == null || !"ADMIN".equals(usuario.getPerfil())) {
+            dados.clear();
+            showError("Acesso negado", "Somente administradores podem gerenciar categorias.");
+            return false;
+        }
+
+        return true;
     }
 
     private void preencherFormulario(Categoria c) {
@@ -50,6 +67,8 @@ public class CategoriaController {
 
     @FXML
     private void onSalvar() {
+        if (!verificarAdmin()) return;
+
         try {
             String nome = txtNome.getText() == null ? "" : txtNome.getText().trim();
             if (nome.isEmpty()) throw new IllegalArgumentException("Nome é obrigatório.");
@@ -75,6 +94,8 @@ public class CategoriaController {
 
     @FXML
     private void onExcluir() {
+        if (!verificarAdmin()) return;
+
         try {
             if (txtId.getText() == null || txtId.getText().trim().isEmpty()) {
                 showError("Atenção", "Selecione uma categoria para excluir.");
