@@ -35,13 +35,18 @@ Projeto desenvolvido como trabalho final da disciplina de **Laboratório de Dese
 
 ```text
 museu-treze-de-maio/
-├── README.md                    ← este arquivo
+├── README.md                              ← este arquivo
 ├── docs/
-│   └── requirements.md          ← requisitos funcionais, não funcionais e regras de negócio
-└── feed-museu-treze-maio/       ← código-fonte da aplicação (projeto Maven)
+│   ├── requirements.md                    ← requisitos funcionais, não funcionais e regras de negócio
+│   └── ERS_RelatorioFinal_ModuloNoticias.pdf  ← relatório final (ERS, casos de uso, modelos do banco)
+├── diagramas/
+│   ├── casos-de-uso.png                   ← diagrama de casos de uso
+│   ├── modelo-conceitual.png              ← modelo conceitual (DER)
+│   └── modelo-logico.png                  ← modelo lógico do banco de dados
+└── feed-museu-treze-maio/                 ← código-fonte da aplicação (projeto Maven)
     ├── pom.xml
-    ├── banco.sql                ← criação do banco e das tabelas
-    ├── dados_iniciais.sql       ← carga inicial de dados
+    ├── banco.sql                          ← criação do banco e das tabelas
+    ├── dados_iniciais.sql                 ← carga inicial de dados
     └── src/
 ```
 
@@ -126,6 +131,7 @@ Dentro da pasta `feed-museu-treze-maio/`:
 | `Access denied for user 'root'` | A senha no `db.properties` está errada |
 | Alterou o `db.properties`, mas continua usando a configuração antiga | No IntelliJ, use **Build > Rebuild Project**. A aplicação lê a cópia do arquivo em `target/classes/` |
 | `Configuração ausente: DB_URL ou db.url` | O arquivo `db.properties` não foi criado (veja o passo 3) |
+| Não aparece o botão de Run / aba Maven, ou o IntelliJ "esquece" o projeto depois de fechar e abrir | O módulo Maven não foi importado na IDE. Vá em **File > Project Structure (`Ctrl+Alt+Shift+S`) > Modules > `+` > Import Module**, selecione o `pom.xml` da pasta `feed-museu-treze-maio/`, escolha **Maven** e siga até **Finish**. Depois confira em **Project** e em **Modules > Dependencies** se o SDK está num JDK 21 ou mais novo |
 
 ---
 
@@ -212,6 +218,12 @@ feed-museu-treze-maio/src/main/
 ## Documentação
 
 - [Requisitos do sistema](docs/requirements.md): perfis, regras de negócio, requisitos funcionais e não funcionais
+- [Relatório final (PDF)](docs/ERS_RelatorioFinal_ModuloNoticias.pdf): ERS completa, casos de uso, modelos do banco, atividades da equipe e conclusões
+- [Diagrama de casos de uso](diagramas/casos-de-uso.png)
+- [Modelo conceitual do banco (DER)](diagramas/modelo-conceitual.png)
+- [Modelo lógico do banco](diagramas/modelo-logico.png)
+- [Script de criação do banco](feed-museu-treze-maio/banco.sql)
+- [Script de carga inicial de dados](feed-museu-treze-maio/dados_iniciais.sql)
 
 ---
 
