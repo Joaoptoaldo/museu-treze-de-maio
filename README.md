@@ -15,6 +15,12 @@ Projeto desenvolvido como trabalho final da disciplina de **Laboratório de Dese
 
 ---
 
+## Vídeo de demonstração
+
+[Assista ao vídeo de exemplo do sistema (Google Drive)](https://drive.google.com/drive/folders/1f9-5jv2wpwxEAjK2LoUj0o-wCyqbKte3)
+
+---
+
 ## Tecnologias
 
 - **Java 21** (compatível com qualquer JDK 21 ou superior)
